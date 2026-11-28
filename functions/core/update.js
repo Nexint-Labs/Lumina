@@ -62,7 +62,7 @@ const updateCheck = async function (initial) {
 
     if (frameID < latestVersion) {
         log.warn(`You're running an outdated version of ${lumeAccent(frameName)}! (You are ${latestVersion - frameID} revisions behind)`)
-        log.warn(`Update ${lumeAccent(frameName)} via "npm update @${lumePrimary(devName)}/${lumeAccent(frameName)}" for the latest security fixes!`)
+        log.warn(`Update ${lumeAccent(frameName)} via "npm update @${lumePrimary(devName.toLowerCase())}/${lumeAccent(frameName.toLowerCase())}" for the latest security fixes!`)
         if ((latestVersion - frameID) >= 5) {
             log.warn(`You are 5 or more revisions behind. Update to the latest version as soon as possible.`)
         }
