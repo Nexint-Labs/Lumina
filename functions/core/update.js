@@ -1,7 +1,7 @@
 const { log } = require("./log.mjs");
 
-const { frameName, frameVer, frameID, updateSource, updateURL } = require('#config/core/framework');
-const { accent, lumeAccent } = require("./gradient");
+const { frameName, frameVer, frameID, updateSource } = require('#config/core/framework');
+const { lumeAccent } = require("./gradient");
 
 /**
  * Gets the latest version of Lumina!
@@ -61,7 +61,7 @@ const updateCheck = async function (initial) {
 
     if (frameID < latestVersion) {
         log.warn(`You're running an outdated version of ${lumeAccent(frameName)}! (You are ${latestVersion - frameID} revisions behind)`)
-        log.warn(`Update ${lumeAccent(frameName)} to make sure that ${lumeAccent(frameName)} has the latest security fixes!`)
+        log.warn(`Update ${lumeAccent(frameName)} via "npm update ${lumeAccent(frameName)}" for the latest security fixes!`)
         if ((latestVersion - frameID) >= 5) {
             log.warn(`You are 5 or more revisions behind. Update to the latest version as soon as possible.`)
         }
