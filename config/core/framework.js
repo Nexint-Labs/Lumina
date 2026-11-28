@@ -7,12 +7,14 @@ module.exports = {
     frameName: "Lumina", // Framework Name
     frameVer: `${version}`, // Version of the framework
     frameID: 30, // Framework version ID
-    updateURL: "", // if apps rely on an updateURL
     updateSource: "https://raw.githubusercontent.com/Nexint-Labs/Lumina/refs/heads/main", // prolly dont change this unless you know what ur doing
     lumeTheme: {
         primary: "#00FFFF",
         secondary: "#FF00FF",
         accent: "#FF66CC",
         accentSecondary: "#66CCFF"
-    }
+    },
+    
+    // Legacy
+    updateURL: "", // if apps rely on an updateURL
 }
