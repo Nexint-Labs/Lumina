@@ -24,6 +24,4 @@ module.exports = {
         unhandledRejection: "warn",
         healthPolicy: "warn"
     },
-
-    allowEval: false // PLEASE DO NOT ALLOW EVAL HELP
 }

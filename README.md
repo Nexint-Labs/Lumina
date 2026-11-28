@@ -1,12 +1,10 @@
 # Lumina
 
-Lightweight, zero-dependency Node.js application lifecycle framework.
-
-Documentation for v0.8.2 (development release).
+Small NodeJS Framework
 
 ## What is Lumina?
 
-Lumina is a source-available Node.js framework for developing, hosting and managing modular applications.
+Lumina is a Node.js framework for services and apps.
 
 We offer several ways for developers to integrate their applications into Lumina without having to implement their own application lifecycle, module loader, logging system or console interface.
 
@@ -59,9 +57,9 @@ Node.js 24 or later is recommended. Some features may require newer versions of 
 
 ## History
 
-Lumina started off as [OpenBot](https://github.com/Nexint-Labs/Open-Bot), a Discord bot framework that has since been archived.
+Lumina started off as [OpenBot](https\://github.com/Nexint-Labs/Open-Bot), a Discord bot framework that has since been archived.
 
-Lumina has since descended from [MikuBot](https://github.com/Nexint-Labs/Mikubot), [Prism](https://github.com/Nexint-Labs/Prism-old), and then has been forked off into a general all in one framework.
+Lumina has since descended from [MikuBot](https\://github.com/Nexint-Labs/Mikubot), [Prism](https\://github.com/Nexint-Labs/Prism-old), and then has been forked off into a general all in one framework.
 
 ### Security
 
@@ -462,8 +460,6 @@ Lumina provides configurable error handling policies through its core configurat
 
 The default policies are `uncaughtException: "shutdown"`, `unhandledRejection: "warn"` and `healthPolicy: "warn"`. When overriding `errorPolicy`, supply the complete nested object. Non-fatal loading policies may allow startup to finish even if a component fails.
 
-Developer evaluation and execution commands are disabled by default and require both `devMode` and `allowEval` to be enabled. Do not enable them in untrusted environments.
-
 Developers should still implement appropriate application-specific error handling.
 
 ## Extending Lumina
@@ -480,4 +476,4 @@ Multiple applications can operate within the same Lumina instance, allowing deve
 
 Lumina is source-available software developed by Nexint Labs.
 
-Usage, modification and distribution are subject to the terms provided in the accompanying `LICENSE` file.
+Usage, modification and distribution are subject to the terms provided in the accompanying `LICENSE.md` file.
