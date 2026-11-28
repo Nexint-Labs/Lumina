@@ -1,4 +1,4 @@
-const { readline } = require("#index");
+const { readline } = require("#boot");
 
 module.exports = {
     async health() {
@@ -6,6 +6,7 @@ module.exports = {
     },
 
     async close() {
-        await readline.close();
+        if (readline.closed) return;
+        readline.close();
     }
 }

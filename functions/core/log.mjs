@@ -1,10 +1,10 @@
 import config from "#functions/core/getConfig";
 const { getConfig } = config;
 const { dateOptions } = getConfig("core/core");
+const { spacing } = getConfig("cosmetic/config");
 import { styleText, inspect } from "node:util";
 import { forceShutdown } from "./fatalShutdown.mjs";
 import { writeLogFile } from "#preload/core/fileLog";
-import { clearLine, cursorTo } from "node:readline";
 
 /**
  * @type {import("node:readline").Interface | null}
@@ -12,47 +12,99 @@ import { clearLine, cursorTo } from "node:readline";
 let rl = null;
 
 /**
- * Register the readline interface.
+ * @type {Function | null}
+ */
+let closeHandler = null;
+
+/**
+ * @type {String | null}
+ */
+let logState = null
+
+/**
+ * Spacing seperator between info types
+ * @param {String} type 
+ */
+const logSpace = function (type) {
+    if (logState != null && logState !== type && Number.isSafeInteger(spacing)) {
+        for(let i = 0; i < spacing; i++){
+            print();
+        }
+    }
+    logState = type;
+}
+
+/**
+ * Register or detach the readline interface.
+ * mr chatgpt over here made this method and that has some wack conventions ok
  * @param {import("node:readline").Interface | null} instance
  */
 const setReadline = function (instance) {
-    rl = instance;
-
-    if (instance) {
-        instance.once("close", () => {
-            if (rl === instance) {
-                if (process.stdout.isTTY) {
-                    clearLine(process.stdout, 0);
-                    cursorTo(process.stdout, 0);
-                }
-
-                rl = null;
-            }
-        });
+    
+    if (logState != null) {
+        logState = null
     }
+
+    // normalization
+    if (instance?.closed) {
+        instance = null;
+    }
+
+    // Avoid registering the same interface twice.
+    if (rl === instance) {
+        return;
+    }
+
+    // Remove the cleanup listener from the previous interface.
+    if (rl && closeHandler) {
+        rl.removeListener("close", closeHandler);
+    }
+
+    rl = instance;
+    closeHandler = null;
+
+    if (!instance) {
+        return
+    };
+
+    closeHandler = function () {
+        if (rl !== instance) {
+            return
+        };
+
+        rl = null;
+        closeHandler = null;
+    };
+
+    instance.once("close", closeHandler);
 };
 
-/**
- * Print Helper lol
- * @param {Function} output 
- * @param  {...any} args 
- */
-const printHelper = function (output, ...args) {
-    const interactive = rl && process.stdout.isTTY;
-
-    if (interactive) {
-        clearLine(process.stdout, 0);
-        cursorTo(process.stdout, 0);
+// Helper functions
+const printHelper = (output, ...args) => {
+    if (!rl || rl.closed || !process.stdout.isTTY) {
+        output(...args);
+        return;
     }
 
-    output(...args);
+    const prompt = rl.getPrompt();
+    const line = rl.line;
+    const cursor = rl.cursor;
 
-    if (interactive) {
+    rl.setPrompt("");
+    rl.line = "";
+    rl.cursor = 0;
+    rl.prompt(true);
+
+    try {
+        output(...args);
+    } finally {
+        rl.setPrompt(prompt);
+        rl.line = line;
+        rl.cursor = cursor;
         rl.prompt(true);
     }
 };
 
-// Helper functions
 const print = (...args) => printHelper(console.log, ...args);
 const printErr = (...args) => printHelper(console.error, ...args);
 
@@ -71,6 +123,7 @@ const log = {
      * @param {String} text 
      */
     info: function (text) {
+        logSpace("info");
         print(`[INFO] [${DateFormatter.format(Date.now())}] ${text}`);
         infoCount += 1;
     },
@@ -80,15 +133,12 @@ const log = {
      * @param {String} text 
      */
     success: function (text) {
+        logSpace("success");
 
-        const messages = [
-            `[SUCCESS] [${DateFormatter.format(Date.now())}] ${text}`,
-        ]
+        const message = `[SUCCESS] [${DateFormatter.format(Date.now())}] ${text}`;
 
-        for (const message of messages) {
-            print(styleText("greenBright", message))
-            writeLogFile(message)
-        }
+        print(styleText("greenBright", message));
+        writeLogFile(message);
         successCount += 1;
     },
 
@@ -97,15 +147,12 @@ const log = {
      * @param {String} text 
      */
     event: function (text) {
+        logSpace("event");
 
-        const messages = [
-            `[EVENT] [${DateFormatter.format(Date.now())}] ${text}`,
-        ]
+        const message = `[EVENT] [${DateFormatter.format(Date.now())}] ${text}`
 
-        for (const message of messages) {
-            print(styleText("blueBright", message))
-            writeLogFile(message)
-        }
+        print(styleText("blueBright", message))
+        writeLogFile(message)
         eventCount += 1;
     },
 
@@ -114,15 +161,12 @@ const log = {
      * @param {String} text 
      */
     warn: function (text) {
+        logSpace("warn");
 
-        const messages = [
-            `[WARN] [${DateFormatter.format(Date.now())}] ${text}`,
-        ]
+        const message = `[WARN] [${DateFormatter.format(Date.now())}] ${text}`
 
-        for (const message of messages) {
-            print(styleText("yellowBright", message))
-            writeLogFile(message)
-        }
+        print(styleText("yellowBright", message))
+        writeLogFile(message)
         warnCount += 1;
     },
 
@@ -132,15 +176,12 @@ const log = {
      * @param {Error} error 
      */
     error: function (text, error) {
+        logSpace("error");
 
-        const messages = [
-            `[ERROR] [${DateFormatter.format(Date.now())}] ${text}`,
-        ]
+        const message = `[ERROR] [${DateFormatter.format(Date.now())}] ${text}`;
 
-        for (const message of messages) {
-            printErr(styleText("redBright", message))
-            writeLogFile(message)
-        }
+        printErr(styleText("redBright", message))
+        writeLogFile(message)
 
         if (error) {
             printErr(error)
@@ -163,19 +204,30 @@ const log = {
      * @param {Boolean} shutdown 
      */
     fatal: async function (text, error, code = 0x0000, shutdown = false) {
+        logSpace("fatal");
+
+        if (shutdown && rl && !rl.closed) {
+            rl.line = "";
+            rl.cursor = 0;
+            rl.setPrompt("");
+            rl.prompt(true);
+            setReadline(null);
+        }
+
+        const timestamp = DateFormatter.format(Date.now());
 
         fatalCount += 1;
         const hexCode = `0x${code.toString(16).toUpperCase().padStart(4, "0")}`;
 
         const messages = [
-            `[FATAL] [${DateFormatter.format(Date.now())}] ${text}`,
-            `[FATAL] [${DateFormatter.format(Date.now())}] Code: ${hexCode}`,
-            `[FATAL] [${DateFormatter.format(Date.now())}] Info Events: ${infoCount}`,
-            `[FATAL] [${DateFormatter.format(Date.now())}] Success Events: ${successCount}`,
-            `[FATAL] [${DateFormatter.format(Date.now())}] Warn Events: ${warnCount}`,
-            `[FATAL] [${DateFormatter.format(Date.now())}] Error Events: ${errorCount}`,
-            `[FATAL] [${DateFormatter.format(Date.now())}] Fatal Events: ${fatalCount}`,
-            `[FATAL] [${DateFormatter.format(Date.now())}] General Events: ${eventCount}`,
+            `[FATAL] [${timestamp}] ${text}`,
+            `[FATAL] [${timestamp}] Code: ${hexCode}`,
+            `[FATAL] [${timestamp}] Info Events: ${infoCount}`,
+            `[FATAL] [${timestamp}] Success Events: ${successCount}`,
+            `[FATAL] [${timestamp}] Warn Events: ${warnCount}`,
+            `[FATAL] [${timestamp}] Error Events: ${errorCount}`,
+            `[FATAL] [${timestamp}] Fatal Events: ${fatalCount}`,
+            `[FATAL] [${timestamp}] General Events: ${eventCount}`,
         ]
 
         for (const message of messages) {

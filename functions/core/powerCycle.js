@@ -5,16 +5,16 @@ const { close, refresh, load, health } = require("./load");
 const { log } = require("./log.mjs");
 const { root, frameworkDir, standalone } = require("#functions/core/dirs");
 const { frameName } = require("#config/core/framework");
-const { primary, accent } = require("./gradient");
+const { primary, accent, dashCenter } = require("./gradient");
 const { errorPolicy } = getConfig("core/core");
-const { pluginName } = getConfig("cosmetic/config");
+const { appName } = getConfig("cosmetic/config");
 
 let shutDownState = null;
 let otherState = null;
 let healthState = false;
 
 /**
- * Graceful Shutdown of bot
+ * Graceful Shutdown of Lumina
  * Exit: Determines if the process exits immediately or not.
  * @param {String} cause 
  * @param {Boolean} exit 
@@ -42,7 +42,21 @@ const gracefulShutdown = async function (cause, exit) {
     }, 30_000);
 
     try {
-        log.info(primary(`--------------------- Shutdown ---------------------`))
+
+        try {
+            const { readline } = require("#boot");
+
+            if (readline && !readline.closed) {
+                readline.setPrompt("");
+                readline.line = "";
+                readline.cursor = 0;
+                readline.prompt(true);
+            }
+        } catch {
+            // Cosmetic failure. Continue graceful shutdown.
+        }
+
+        log.info(primary(dashCenter(`Shutdown`)))
         const startShutdown = performance.now()
         log.event(`Shutdown triggered by: ${cause}`)
         log.event("Closing all apps...")
@@ -79,7 +93,7 @@ const gracefulShutdown = async function (cause, exit) {
         } else {
             log.success(`Shut down in ${(elapsed / 1000).toFixed(3)}s.`);
         }
-        log.info(accent(`--------------------- Nex ${date.getFullYear()} ---------------------`))
+        log.info(accent(dashCenter(`Nex ${date.getFullYear()}`)))
         clearTimeout(watchdog);
         shutDownState = false;
         if (exit) {
@@ -109,7 +123,7 @@ const reload = async function (cause) {
     }
     otherState = true;
     try {
-        log.info(primary(`---------------------- Reload ----------------------`))
+        log.info(primary(dashCenter(`Reload`)))
         const startReload = performance.now()
         log.event(`Reload triggered by: ${cause}`)
 
@@ -180,7 +194,7 @@ const reload = async function (cause) {
         }
         log.warn("Note: Reloading is unstable and not fully supported.")
         log.warn("If things don't work, restart.")
-        log.info(accent(`--------------------- Nex ${date.getFullYear()} ---------------------`))
+        log.info(accent(dashCenter(`Nex ${date.getFullYear()}`)))
         otherState = false;
         return true;
     } catch (error) {
@@ -190,7 +204,7 @@ const reload = async function (cause) {
 }
 
 /**
- * Refreshes the Discord part lol
+ * Refreshes application components.
  * @returns 
  */
 const refreshCycle = async function (cause) {
@@ -201,7 +215,7 @@ const refreshCycle = async function (cause) {
     }
     otherState = true;
     try {
-        log.info(primary(`------------------- Refresh Apps -------------------`))
+        log.info(primary(dashCenter(`Refresh Apps`)))
         const startRefresh = performance.now()
         log.event(`Refresh triggered by: ${cause}`)
 
@@ -239,11 +253,11 @@ const refreshCycle = async function (cause) {
         // Cleanup
         log.warn("Note: Refreshing is unstable and not fully supported.")
         log.warn("If things don't work, restart or reload.")
-        log.info(accent(`--------------------- Nex ${date.getFullYear()} ---------------------`))
+        log.info(accent(dashCenter(`Nex ${date.getFullYear()}`)))
         otherState = false;
         return true;
     } catch (error) {
-        await log.fatal("An unexpected error has happened while reloading.", error, 0x0005, true)
+        await log.fatal("An unexpected error has happened while refreshing.", error, 0x0005, true)
         process.exit(1);
     }
 }
@@ -267,7 +281,7 @@ const healthCheck = async function (cause, quiet = false) {
         const startHealth = performance.now()
 
         if (!quiet) {
-            log.info(primary(`---------------------- Health ----------------------`))
+            log.info(primary(dashCenter(`Health`)))
             log.event(`Health check triggered by: ${cause}`)
         }
 
@@ -303,9 +317,9 @@ const healthCheck = async function (cause, quiet = false) {
         // Determine success or not
         if (!externalSuccess) {
             if (errorPolicy.healthPolicy == "warn") {
-                log.warn(`One or more ${pluginName} components failed the heartbeat.`)
+                log.warn(`One or more ${appName} components failed the heartbeat.`)
             } else if (errorPolicy.healthPolicy !== "continue") {
-                await log.fatal(`One or more ${pluginName} components failed the heartbeat.`, null, 0x0004, true);
+                await log.fatal(`One or more ${appName} components failed the heartbeat.`, null, 0x0004, true);
                 process.exit(1);
             }
         }
@@ -327,7 +341,7 @@ const healthCheck = async function (cause, quiet = false) {
         // Cleanup
 
         if (!quiet) {
-            log.info(accent(`--------------------- Nex ${date.getFullYear()} ---------------------`))
+            log.info(accent(dashCenter(`Nex ${date.getFullYear()}`)))
         }
         healthState = false
         return success;

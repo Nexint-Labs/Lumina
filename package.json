@@ -1,6 +1,6 @@
 {
   "name": "@nexint/lumina",
-  "version": "0.8.0",
+  "version": "0.8.5",
   "description": "Node.js framework lol",
   "main": "index.js",
   "scripts": {
@@ -10,7 +10,7 @@
   },
   "keywords": [],
   "author": "Nexint",
-  "license": "UNLICENSED",
+  "license": "SEE LICENSE IN LICENSE.md",
   "private": false,
   "type": "commonjs",
   "exports": {
@@ -27,7 +27,7 @@
     "#functions/*": "./functions/*.js",
     "#functions/*.mjs": "./functions/*.mjs",
     "#preload/*": "./preload/*.js",
-    "#index": "./boot.js"
+    "#boot": "./boot.js"
   },
   "repository": {
     "type": "git",

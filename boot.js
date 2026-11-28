@@ -22,13 +22,15 @@ try {
 const { getConfig } = require("#functions/core/getConfig");
 const { logFormat } = getConfig("core/log");
 
-if (!process.env.PRISM_LOG_FORMAT) {
-    process.env.PRISM_LOG_FORMAT = logFormat
+if (!process.env.LUMINA_LOG_FORMAT) {
+    process.env.LUMINA_LOG_FORMAT = logFormat
 }
 const { log, setReadline, print } = require('#functions/core/log.mjs');
 
 log.event(`Loading configs...`)
-const { autoUpdate, errorPolicy } = getConfig("core/core");
+const { autoUpdate, errorPolicy, devMode, devMsg, verbose } = getConfig("core/core");
+const { tips } = getConfig("cosmetic/tips");
+const { consolePrompt } = getConfig("cosmetic/config");
 const { frameVer, frameName } = require('#config/core/framework');
 const { load, loadConsole } = require('#functions/core/load');
 const delay = require("#functions/core/delay");
@@ -40,14 +42,22 @@ const { gracefulShutdown } = require('#functions/core/powerCycle');
 
 // Prepare the console
 const readline = require("node:readline/promises");
-const { center, primary, accent, lumeAccent, lumePrimary } = require("#functions/core/gradient");
-const { forceShutdown } = require("#functions/core/fatalShutdown.mjs");
+const { center, primary, accent, lumeAccent, lumePrimary, dashCenter } = require("#functions/core/gradient");
+const { log: fatalLog } = require("#functions/core/fatalShutdown.mjs")
 const rl = readline.createInterface({
     input: process.stdin,
-    output: process.stdout
+    output: process.stdout,
+    prompt: primary(consolePrompt)
 });
-setReadline(rl);
-const prompt = (query) => rl.question(lumePrimary(query));
+const prompt = async () => {
+    setReadline(rl);
+
+    try {
+        return await rl.question(rl.getPrompt());
+    } finally {
+        setReadline(null);
+    }
+};
 
 // Start loading
 const startLoad = Date.now();
@@ -63,39 +73,55 @@ module.exports = {
     readline: rl,
 }
 
+/**
+ * Handle Uncaught Errors lol
+ * @param {String} type 
+ * @returns 
+ */
+const handleUncaughtError = async function (type, error, origin, policy) {
+    try {
+        if (policy === "warn") {
+            log.error(`An uncaught ${type} has happened`, error)
+            log.error(origin)
+            return;
+        }
+        if (policy !== "continue") {
+            log.error(origin)
+            await log.fatal(`An uncaught ${type} has happened.`, error, 0x0000, true);
+            process.exit(1); // KNOWN: If there are multiple uncaught errors, your program is probably cooked anyways. Good luck!
+        }
+    } catch (handlerError) {
+        try {
+            fatalLog.error(`Multiple runtime errors have occurred.`);
+            fatalLog.error(`1) An uncaught ${type} has happened.`, error);
+            fatalLog.error("2) Emergency error handler failed:", handlerError);
+            process.exit(2);
+        } catch (e) {
+            console.error("Multiple cascading logging errors have happened:");
+            console.error("1) Original error:", error);
+            console.error("2) Handler error:", handlerError);
+            console.error("3) Emergency logger error:", e);
+            console.error("TIP: You are fried.");
+            process.exit(3); // i swear if this somehow runs ur fried
+        }
+    }
+}
+
 // Process.on random unhandled stuff
 process.on('uncaughtException', async (error, origin) => {
-    try {
-        if (errorPolicy.uncaughtException === "warn") {
-            log.error("An uncaught exception has happened", error)
-            log.error(origin)
-            return;
-        }
-        if (errorPolicy.uncaughtException !== "continue") {
-            log.error(origin)
-            await log.fatal("An uncaught exception has happened.", error, 0x0000, true);
-            process.exit(1); // this shouldnt run but i have it
-        }
-    } catch {
-        process.exit(2); // this shouldnt run but i have it
+    await handleUncaughtError("exception", error, origin, errorPolicy.uncaughtException)
+});
+process.on("unhandledRejection", async (reason, promise) => {
+    await handleUncaughtError("rejection", reason, promise, errorPolicy.unhandledRejection)
+})
+process.on("warning", (warning) => {
+    log.warn(`${warning.name}: ${warning.message}`);
+});
+process.on("worker", (worker) => {
+    if (verbose) {
+        log.info(`Worker thread ${worker.threadId} created.`);
     }
 });
-process.on("unhandledRejection", async (error, origin) => {
-    try {
-        if (errorPolicy.unhandledRejection === "warn") {
-            log.error("An uncaught promised rejection has happened", error)
-            log.error(origin)
-            return;
-        }
-        if (errorPolicy.unhandledRejection !== "continue") {
-            log.error(origin)
-            await log.fatal("An uncaught promised rejection has happened.", error, 0x0000, true);
-            process.exit(1); // this shouldnt run but i have it
-        }
-    } catch {
-        process.exit(2); // this shouldnt run but i have it
-    }
-})
 
 const init = async function () {
 
@@ -117,21 +143,32 @@ const init = async function () {
         }
     });
 
-    // Windows specific patch im ticked off bro
-    // Screw you microsoft :sob:
+    // Windows specific patch what please microsoft adopt linux standards what are you doing
     if (process.platform === "win32") {
         rl.on("SIGINT", function () {
             process.emit("SIGINT");
         });
+        process.on("SIGBREAK", async () => {
+            await gracefulShutdown("Ctrl-Break", true);
+        });
     }
 
-    // Sigint / Sigterm (real)
-    process.on('SIGINT', async () => {
-        await gracefulShutdown("Ctrl-C", true)
-    })
+    // Sigint / Sigterm / Sighup (real)
+    process.on("SIGINT", async () => {
+        await gracefulShutdown("Ctrl-C", true);
+    });
     process.on('SIGTERM', async () => {
         await gracefulShutdown("OS Termination", true)
     })
+    process.on("SIGHUP", async () => {
+
+        // WHY MORE WINDOWS SPECIFIC BEHAVIOR AAAAAA
+        if (process.platform === "win32") {
+            await gracefulShutdown("Console Closed", true);
+        } else {
+            log.event("SIGHUP received.");
+        }
+    });
 
     main().catch(async error => {
         await log.fatal(`${frameName} failed to initialize external files.`, error, 0x0001, true);
@@ -141,7 +178,7 @@ const init = async function () {
 
 /**
  * Main function
- * This is the main function that runs the entire backend.
+ * This is the main function that runs Lumina.
  * what am i doing bro :sob:
  */
 const main = async () => {
@@ -159,15 +196,20 @@ const main = async () => {
     }
 
     // Load the apps (FINALLY?)
-    // This makes my API super modular :)
+    // This makes Lumina super modular :)
     await load("apps", root);
 
-    log.info(primary(`--------------------- Welcome! ---------------------`))
+    log.info(primary(dashCenter("Welcome!")))
     log.info(center(`Welcome to ${lumeAccent(frameName)}`));
     log.info(center(`You're running version: ${lumeAccent(frameVer)}`));
     log.info(center("Stay up to date for the best features."));
     log.info(center(`Run ${lumeAccent("/help")} to get started!`));
-    log.info(accent(`--------------------- Nex ${date.getFullYear()} ---------------------`))
+    if (devMode) {
+        log.info(center(devMsg));
+    } else if (tips.length) {
+        log.info(center(`Tip: ${tips[Math.floor(Math.random() * tips.length)]}`));
+    }
+    log.info(accent(dashCenter(`Nex ${date.getFullYear()}`)))
     const elapsed = performance.now() - start;
 
     if (elapsed < 1000) {
@@ -176,9 +218,9 @@ const main = async () => {
         log.success(`Done in ${(elapsed / 1000).toFixed(3)} seconds!`);
     }
 
-    print("Server is running.")
+    print(`${frameName} is running.`)
 
-    await updateCheck(true)
+    updateCheck(true)
 
     // real?
     await asyncFunctions();
@@ -209,7 +251,7 @@ const asyncFunctions = async function () {
 const commandParser = async () => {
     try {
         while (consoleOpen) {
-            const command = await prompt('> ');
+            const command = await prompt();
 
             if (command.trim()) {
                 if (!standalone && await loadConsole("console", command, root)) {
@@ -224,7 +266,7 @@ const commandParser = async () => {
             // why am i doing this
             log.info("This command is not valid.")
             log.info("Tip: Run /help to see all commands!")
-            
+
             continue;
         }
 

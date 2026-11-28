@@ -1,10 +1,11 @@
 const { log } = require("./log.mjs");
 
-const { frameName, frameVer, frameID, updateSource, updateURL } = require('#config/core/framework');
-const { accent, lumeAccent } = require("./gradient");
+const { frameName, frameVer, frameID, updateSource } = require('#config/core/framework');
+const { lumeAccent, lumePrimary } = require("./gradient");
+const { devName } = require("#config/core/core");
 
 /**
- * Gets the latest version of this bot!
+ * Gets the latest version of Lumina!
  * @returns 
  */
 const getUpdateVersion = async function () {
@@ -32,14 +33,14 @@ const getUpdateVersion = async function () {
         const versionName = result
 
         // isNan?
-        if (!Number.isNaN(version)) {
+        if (Number.isSafeInteger(version) && version > 0) {
             return [versionName, version]
         } else {
-            throw new Error("Not a Number.")
+            throw new Error("Not a (valid) number.")
         }
     } catch (error) {
         log.error("An error happened while trying to check for updates!")
-        log.error("Likely caused by the bot being unable to access Github. Full stack trace:", error)
+        log.error(`Likely caused by ${lumeAccent(frameName)} being unable to access Github. Full stack trace:`, error)
         return 0;
     }
 };
@@ -61,16 +62,17 @@ const updateCheck = async function (initial) {
 
     if (frameID < latestVersion) {
         log.warn(`You're running an outdated version of ${lumeAccent(frameName)}! (You are ${latestVersion - frameID} revisions behind)`)
-        log.warn(`Update now at ${updateURL} to make sure that ${lumeAccent(frameName)} has the latest security fixes!`)
+        log.warn(`Update ${lumeAccent(frameName)} via "npm update @${lumePrimary(devName.toLowerCase())}/${lumeAccent(frameName.toLowerCase())}" for the latest security fixes!`)
         if ((latestVersion - frameID) >= 5) {
-            log.warn(`You are over 5 revisions behind. Update to the latest version as soon as possible.`)
+            log.warn(`You are 5 or more revisions behind. Update to the latest version as soon as possible.`)
         }
         log.warn(`Current version: v${frameVer} / Latest Version: ${versionName}`)
-    } else if (latestVersion <= 0) {
-        log.warn(`This instance of ${lumeAccent(frameName)} is fetching an invalid version.`)
     } else if (frameID > latestVersion) {
         log.warn(`You're running an experimental version of ${lumeAccent(frameName)}! (You are ${frameID - latestVersion} revisions ahead)`)
         log.warn(`Here be dragons!~`)
+        if ((frameID - latestVersion) >= 5) {
+            log.warn(`You are 5 or more revisions ahead. This version is in active development.`)
+        }
         log.warn(`Current version: v${frameVer} / Latest Version: ${versionName}`)
     } else if (initial) {
         log.info(`You're running the latest version of ${lumeAccent(frameName)}!`)

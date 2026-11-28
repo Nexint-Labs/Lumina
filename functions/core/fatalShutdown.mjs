@@ -6,7 +6,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import dirs from "#functions/core/dirs";
-import { clearLine, cursorTo } from "node:readline";
 
 const { root, frameworkDir, standalone } = dirs;
 
@@ -36,7 +35,6 @@ const log = {
      * @param {Error} error 
      */
     error: function (text, error) {
-
         const messages = [
             `[ERROR] [${DateFormatter.format(Date.now())}] ${text}`,
         ]
@@ -89,7 +87,7 @@ const close = async function (dir, root = process.cwd()) {
         // Only load JS files (trust)
         if ([".js", ".cjs", ".mjs"].includes(path.extname(file).toLowerCase())) {
 
-            // Load the help menu?
+            // Close cache
             try {
                 const filename = require.resolve(path.join(root, dir, file));
                 const cached = require.cache[filename];
@@ -120,7 +118,7 @@ const close = async function (dir, root = process.cwd()) {
 let shutDownState = null;
 
 /**
- * Force Shutdown of bot
+ * Force Shutdown of Lumina
  * @param {String} cause 
  */
 const forceShutdown = async function (cause) {
@@ -138,13 +136,17 @@ const forceShutdown = async function (cause) {
         }
         process.exit(1);
     }, SHUTDOWN_TIMEOUT);
+
     try {
-        if (process.stdout.isTTY) {
-            clearLine(process.stdout, 0);
-            cursorTo(process.stdout, 0);
+        const { readline } = require("#boot");
+        if (readline && !readline.closed) {
+            readline.line = "";
+            readline.cursor = 0;
+            readline.setPrompt("");
+            readline.prompt(true);
         }
     } catch {
-        // no prompt get nuked
+        // Cosmetic failure. Continue emergency shutdown.
     }
 
     log.info(`\x1b[36m------------------ Force Shutdown ------------------\x1b[0m`)

@@ -1,14 +1,14 @@
 const { frameName, frameVer, frameID } = require('#config/core/framework');
 const { getConfig } = require("#functions/core/getConfig");
-const { pluginName, pluginVer } = getConfig("cosmetic/config");
+const { appName, appVer } = getConfig("cosmetic/config");
 const { date } = require('#functions/core/date');
 const { log, getInfo, getSuccess, getWarn, getError, getFatal, getEvent } = require('#functions/core/log.mjs');
 const { getUpdateVersion } = require('#functions/core/update');
-const { primary, accent, lumeAccent } = require('#functions/core/gradient');
+const { primary, accent, lumeAccent, dashCenter, lumePrimary } = require('#functions/core/gradient');
 const { pluralValues } = require('#functions/core/pluralValues');
 
 module.exports = {
-    // Example of a help menu given by the bot.
+    // Example of a help menu given by Lumina
     // Input: none
     // Expected Return: An array of strings.
     help() {
@@ -19,8 +19,8 @@ module.exports = {
             `/print logs - Prints the log events.`,
         ];
     },
-    // Example of a command in the CLI (command line) of the bot.
-    // Input: command given by the bot, readline function, client
+    // Example of a command in the CLI (command line) of Lumina
+    // Input: command given by Lumina
     // Expected Return: true or false depending on if the command was valid or not. Otherwise, this breaks the code used to determine if a command is valid or not.
     async command(command) {
         switch (command.split(" ")[0].toLowerCase()) {
@@ -33,16 +33,16 @@ module.exports = {
                     case "v":
                     case "ver":
                     case 'version':
-                        log.info(primary(`------------------- Version Info -------------------`))
+                        log.info(primary(dashCenter(`Version Info`)))
                         const [, latestVersion] = await getUpdateVersion() || [];
                         log.info("Printing the version...")
-                        if (pluginName === "N/A") {
+                        if (appName === "N/A") {
                             log.info(`No apps installed.`)
                         } else {
-                            log.info(`${primary(pluginName)} Version: ${primary(pluginVer)}`)
+                            log.info(`${primary(appName)} Version: ${primary(appVer)}`)
                         }
                         if (latestVersion !== undefined) {
-                            log.info(`${lumeAccent(frameName)} Version: ${lumeAccent(frameVer)} (Version ID: ${frameID}) / Latest version ID: ${latestVersion}.`)
+                            log.info(`${lumeAccent(frameName)} Version: ${lumeAccent(frameVer)} (ID: ${frameID} / Latest: ${latestVersion}).`)
                         } else {
                             log.info(`${lumeAccent(frameName)} Version: ${lumeAccent(frameVer)}.`)
                         }
@@ -55,32 +55,46 @@ module.exports = {
                         } else {
                             log.info(`Running the latest version.`)
                         }
-                        log.info(accent(`--------------------- Nex ${date.getFullYear()} ---------------------`))
+                        log.info(accent(dashCenter(`Nex ${date.getFullYear()}`)))
                         break;
                     case "b":
                     case 'build':
-                        log.info(primary(`-------------------- Build Info --------------------`))
+                        log.info(primary(dashCenter(`Build Info`)))
                         log.info(`Printing the build!`)
-                        if (pluginName === "N/A") {
+                        if (appName === "N/A") {
                             log.info(`No apps installed.`)
                         } else {
-                            log.info(`${primary(pluginName)} v${primary(pluginVer)}`)
+                            log.info(`${primary(appName)} v${primary(appVer)}`)
                         }
                         log.info(`${lumeAccent(frameName)} v${lumeAccent(frameVer)}`)
-                        log.info(accent(`--------------------- Nex ${date.getFullYear()} ---------------------`))
+                        log.info(accent(dashCenter(`Nex ${date.getFullYear()}`)))
                         break;
                     case 'l':
                     case 'log':
                     case 'logs':
-                        log.info(primary(`--------------------- Log Info ---------------------`))
-                        log.info(`${getInfo() + getSuccess() + getWarn() + getError() + getFatal() + getEvent()} total events.`)
-                        log.info(`${getInfo() - 1} info events.`)
-                        log.info(`${getSuccess()} successful events.`)
-                        log.info(`${getWarn()} warning events.`)
-                        log.info(`${getError()} error events.`)
-                        log.info(`${getFatal()} fatal events.`)
-                        log.info(`${getEvent()} general events.`)
-                        log.info(accent(`--------------------- Nex ${date.getFullYear()} ---------------------`))
+                        const counts = {
+                            info: getInfo(),
+                            success: getSuccess(),
+                            warn: getWarn(),
+                            error: getError(),
+                            fatal: getFatal(),
+                            event: getEvent()
+                        };
+
+                        let total = 0;
+
+                        for (const count of Object.values(counts)) {
+                            total += count;
+                        }
+                        log.info(primary(dashCenter(`Log Info`)))
+                        log.info(`${total} total events.`)
+                        log.info(`${counts.info} info events.`)
+                        log.info(`${counts.success} successful events.`)
+                        log.info(`${counts.warn} warning events.`)
+                        log.info(`${counts.error} error events.`)
+                        log.info(`${counts.fatal} fatal events.`)
+                        log.info(`${counts.event} general events.`)
+                        log.info(accent(dashCenter(`Nex ${date.getFullYear()}`)))
                         break;
                     default:
                         return false;
