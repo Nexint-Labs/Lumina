@@ -8,7 +8,7 @@ const fs = require("node:fs");
  * @param {String} text
  * @param {Number} [fd=1] File descriptor (1 = stdout, 2 = stderr).
  */
-function safeWrite(text, fd = 1) {
+const safeWrite = function (text, fd = 1) {
     try {
         fs.writeSync(fd, `${text}\n`);
     } catch {
@@ -19,7 +19,7 @@ function safeWrite(text, fd = 1) {
 /**
  * Default local time lol
  */
-function timestamp() {
+const timestamp = function () {
     return new Date().toLocaleTimeString("en-US", {
         hour: "numeric",
         minute: "numeric",
