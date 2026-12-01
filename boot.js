@@ -194,7 +194,6 @@ const main = async () => {
     fileCount += listFiles("config", frameworkDir);
     fileCount += listFiles("console", frameworkDir);
     fileCount += listFiles("test", frameworkDir);
-    fileCount += listFiles("apps", frameworkDir);
     fileCount += listFiles("functions", frameworkDir);
 
     // Load framework preloads + plugins
