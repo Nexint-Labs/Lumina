@@ -69,6 +69,31 @@ const loadDirHelper = async function (dir, func, { root = process.cwd(), cachedO
 }
 
 /**
+ * Count JavaScript files
+ * @param {String} dir
+ * @param {String} [root] - Defaults to the working directory.
+ * @returns {Number}
+ */
+const listFiles = function (dir, root = process.cwd()) {
+
+    let count = 0;
+
+    const dirPath = path.join(root, dir);
+    const files = fs.readdirSync(dirPath, {
+        recursive: true,
+        withFileTypes: true
+    });
+
+    for (const file of files) {
+        if (file.isFile() && [".js", ".cjs", ".mjs"].includes(path.extname(file.name).toLowerCase())) {
+            count++;
+        }
+    }
+
+    return count;
+}
+
+/**
  * Find files
  * This runs the execute function.
  * @param {String} dir 
@@ -256,5 +281,6 @@ module.exports = {
     close,
     refresh,
     queryFiles,
-    health
+    health,
+    listFiles
 }

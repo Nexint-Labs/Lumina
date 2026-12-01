@@ -8,7 +8,16 @@ Lumina is a Node.js framework for services and apps.
 
 We offer several ways for developers to integrate their applications into Lumina without having to implement their own application lifecycle, module loader, logging system or console interface.
 
-Lumina is designed to be flexible and is not restricted to any particular application type or external library. Developers can use Lumina to host REST APIs, Discord bots, WebSocket clients and servers, SvelteKit servers, interactive terminal applications, background services, or other Node.js applications.
+## Performance
+
+Lumina v0.8.5 was tested on a Ryzen 5 5600H laptop CPU connected to power, using a blank framework instance.
+
+- 30ms framework startup (approx.)
+- 2–3ms graceful shutdown (approx.)
+- 1–2ms health check (approx.)
+- Under 1ms refresh (approx.)
+
+Actual performance may vary.
 
 ## Features
 

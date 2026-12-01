@@ -2,11 +2,6 @@ module.exports = {
     devMode: false, // Determines dev mode?
     devMsg: "Dev mode is enabled.",
     devName: "Nexint",
-    dateOptions: {
-        hour: "numeric",
-        minute: "numeric",
-        second: "numeric",
-    },
     verbose: false, // Extra Logging Info
     autoUpdate: true,
 
@@ -24,4 +19,11 @@ module.exports = {
         unhandledRejection: "warn",
         healthPolicy: "warn"
     },
+
+    // Legacy
+    dateOptions: {
+        hour: "numeric",
+        minute: "numeric",
+        second: "numeric",
+    }, // Irrelevant :)
 }

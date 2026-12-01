@@ -20,11 +20,27 @@ const safeWrite = function (text, fd = 1) {
  * Default local time lol
  */
 const timestamp = function () {
-    return new Date().toLocaleTimeString("en-US", {
-        hour: "numeric",
-        minute: "numeric",
-        second: "numeric"
-    });
+    const date = new Date();
+
+    let hours = date.getHours();
+    const minutes = String(date.getMinutes()).padStart(2, "0");
+    const seconds = String(date.getSeconds()).padStart(2, "0");
+
+    let period = "AM";
+
+    // Determine AM or PM
+    if (hours >= 12) {
+        period = "PM";
+    }
+
+    // Convert to 12-hour time
+    if (hours > 12) {
+        hours -= 12;
+    } else if (hours === 0) {
+        hours = 12;
+    }
+
+    return `${hours}:${minutes}:${seconds} ${period}`;
 }
 
 /**

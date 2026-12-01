@@ -108,7 +108,33 @@ const printHelper = (output, ...args) => {
 const print = (...args) => printHelper(console.log, ...args);
 const printErr = (...args) => printHelper(console.error, ...args);
 
-const DateFormatter = new Intl.DateTimeFormat(undefined, dateOptions)
+/**
+ * Default local time lol
+ */
+const timestamp = function () {
+    const date = new Date();
+
+    let hours = date.getHours();
+    const minutes = String(date.getMinutes()).padStart(2, "0");
+    const seconds = String(date.getSeconds()).padStart(2, "0");
+
+    let period = "AM";
+
+    // Determine AM or PM
+    if (hours >= 12) {
+        period = "PM";
+    }
+
+    // Convert to 12-hour time
+    if (hours > 12) {
+        hours -= 12;
+    } else if (hours === 0) {
+        hours = 12;
+    }
+
+    return `${hours}:${minutes}:${seconds} ${period}`;
+}
+
 let infoCount = 0;
 let successCount = 0;
 let warnCount = 0;
@@ -124,7 +150,7 @@ const log = {
      */
     info: function (text) {
         logSpace("info");
-        print(`[INFO] [${DateFormatter.format(Date.now())}] ${text}`);
+        print(`[INFO] [${timestamp()}] ${text}`);
         infoCount += 1;
     },
 
@@ -135,7 +161,7 @@ const log = {
     success: function (text) {
         logSpace("success");
 
-        const message = `[SUCCESS] [${DateFormatter.format(Date.now())}] ${text}`;
+        const message = `[SUCCESS] [${timestamp()}] ${text}`;
 
         print(styleText("greenBright", message));
         writeLogFile(message);
@@ -149,7 +175,7 @@ const log = {
     event: function (text) {
         logSpace("event");
 
-        const message = `[EVENT] [${DateFormatter.format(Date.now())}] ${text}`
+        const message = `[EVENT] [${timestamp()}] ${text}`
 
         print(styleText("blueBright", message))
         writeLogFile(message)
@@ -163,7 +189,7 @@ const log = {
     warn: function (text) {
         logSpace("warn");
 
-        const message = `[WARN] [${DateFormatter.format(Date.now())}] ${text}`
+        const message = `[WARN] [${timestamp()}] ${text}`
 
         print(styleText("yellowBright", message))
         writeLogFile(message)
@@ -178,7 +204,7 @@ const log = {
     error: function (text, error) {
         logSpace("error");
 
-        const message = `[ERROR] [${DateFormatter.format(Date.now())}] ${text}`;
+        const message = `[ERROR] [${timestamp()}] ${text}`;
 
         printErr(styleText("redBright", message))
         writeLogFile(message)
@@ -214,7 +240,7 @@ const log = {
             setReadline(null);
         }
 
-        const timestamp = DateFormatter.format(Date.now());
+        const timestamp = timestamp();
 
         fatalCount += 1;
         const hexCode = `0x${code.toString(16).toUpperCase().padStart(4, "0")}`;
