@@ -240,20 +240,20 @@ const log = {
             setReadline(null);
         }
 
-        const timestamp = timestamp();
+        const timestamps = timestamp();
 
         fatalCount += 1;
         const hexCode = `0x${code.toString(16).toUpperCase().padStart(4, "0")}`;
 
         const messages = [
-            `[FATAL] [${timestamp}] ${text}`,
-            `[FATAL] [${timestamp}] Code: ${hexCode}`,
-            `[FATAL] [${timestamp}] Info Events: ${infoCount}`,
-            `[FATAL] [${timestamp}] Success Events: ${successCount}`,
-            `[FATAL] [${timestamp}] Warn Events: ${warnCount}`,
-            `[FATAL] [${timestamp}] Error Events: ${errorCount}`,
-            `[FATAL] [${timestamp}] Fatal Events: ${fatalCount}`,
-            `[FATAL] [${timestamp}] General Events: ${eventCount}`,
+            `[FATAL] [${timestamps}] ${text}`,
+            `[FATAL] [${timestamps}] Code: ${hexCode}`,
+            `[FATAL] [${timestamps}] Info Events: ${infoCount}`,
+            `[FATAL] [${timestamps}] Success Events: ${successCount}`,
+            `[FATAL] [${timestamps}] Warn Events: ${warnCount}`,
+            `[FATAL] [${timestamps}] Error Events: ${errorCount}`,
+            `[FATAL] [${timestamps}] Fatal Events: ${fatalCount}`,
+            `[FATAL] [${timestamps}] General Events: ${eventCount}`,
         ]
 
         for (const message of messages) {
