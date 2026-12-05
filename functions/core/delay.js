@@ -1,4 +1,12 @@
+const delay = async ms => {
+    const max = 2147483647;
 
-const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+    while (ms > max) {
+        await new Promise(resolve => setTimeout(resolve, max));
+        ms -= max;
+    }
 
-module.exports = delay
+    await new Promise(resolve => setTimeout(resolve, ms));
+};
+
+module.exports = delay;

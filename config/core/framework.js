@@ -6,7 +6,7 @@ const { version } = require("../../package.json");
 module.exports = {
     frameName: "Lumina", // Framework Name
     frameVer: `${version}`, // Version of the framework
-    frameID: 31, // Framework version ID
+    frameID: 32, // Framework version ID
     updateSource: "https://raw.githubusercontent.com/Nexint-Labs/Lumina/refs/heads/main", // prolly dont change this unless you know what ur doing
     lumeTheme: {
         primary: "#00FFFF",
