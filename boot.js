@@ -1,3 +1,10 @@
+// Start loading
+const startLoad = Date.now();
+const start = performance.now();
+
+let addedFiles = 0;
+let fileCount = 0;
+
 // Configure root directories
 const { root, frameworkDir, standalone } = require("#functions/core/dirs")
 
@@ -31,8 +38,8 @@ log.event(`Loading configs...`)
 const { autoUpdate, errorPolicy, devMode, devMsg, verbose } = getConfig("core/core");
 const { tips } = getConfig("cosmetic/tips");
 const { consolePrompt } = getConfig("cosmetic/config");
-const { frameVer, frameName } = require('#config/core/framework');
-const { load, loadConsole } = require('#functions/core/load');
+const { frameVer, frameName, expectedFiles } = require('#config/core/framework');
+const { load, loadConsole, listFiles } = require('#functions/core/load');
 const delay = require("#functions/core/delay");
 
 // Other cool stuff :)
@@ -58,10 +65,6 @@ const prompt = async () => {
         setReadline(null);
     }
 };
-
-// Start loading
-const startLoad = Date.now();
-const start = performance.now();
 
 // Is the console open?
 let consoleOpen = true;
@@ -185,19 +188,27 @@ const main = async () => {
 
     log.event("Loading files...")
 
+    // Integrity check
+    fileCount += listFiles("preload", frameworkDir);
+    fileCount += listFiles("plugins", frameworkDir);
+    fileCount += listFiles("config", frameworkDir);
+    fileCount += listFiles("console", frameworkDir);
+    fileCount += listFiles("test", frameworkDir);
+    fileCount += listFiles("functions", frameworkDir);
+
     // Load framework preloads + plugins
     await load("preload", frameworkDir);
     await load("plugins", frameworkDir);
 
     // Load application preloads + plugins
     if (!standalone) {
-        await load("preload", root);
-        await load("plugins", root);
+        addedFiles += await load("preload", root);
+        addedFiles += await load("plugins", root);
     }
 
     // Load the apps (FINALLY?)
     // This makes Lumina super modular :)
-    await load("apps", root);
+    addedFiles += await load("apps", root);
 
     log.info(primary(dashCenter("Welcome!")))
     log.info(center(`Welcome to ${lumeAccent(frameName)}`));
@@ -210,6 +221,13 @@ const main = async () => {
         log.info(center(`Tip: ${tips[Math.floor(Math.random() * tips.length)]}`));
     }
     log.info(accent(dashCenter(`Nex ${date.getFullYear()}`)))
+    if (fileCount != expectedFiles) {
+        log.warn(`This instance of ${lumeAccent(frameName)} is modified. Proceed with caution.`);
+        log.warn(`File diff: ${fileCount - expectedFiles}`);
+    }
+    if (addedFiles > 0) {
+        log.info(`This instance of ${lumeAccent(frameName)} is running additional code.`);
+    }
     const elapsed = performance.now() - start;
 
     if (elapsed < 1000) {

@@ -3,6 +3,7 @@ const { log } = require("./log.mjs");
 const { frameName, frameVer, frameID, updateSource } = require('#config/core/framework');
 const { lumeAccent, lumePrimary } = require("./gradient");
 const { devName } = require("#config/core/core");
+const { pluralValues } = require("./pluralValues");
 
 /**
  * Gets the latest version of Lumina!
@@ -61,14 +62,14 @@ const updateCheck = async function (initial) {
     const [versionName, latestVersion] = check
 
     if (frameID < latestVersion) {
-        log.warn(`You're running an outdated version of ${lumeAccent(frameName)}! (You are ${latestVersion - frameID} revisions behind)`)
+        log.warn(`You're running an outdated version of ${lumeAccent(frameName)}! (You are ${latestVersion - frameID} revision${pluralValues(latestVersion - frameID)} behind)`)
         log.warn(`Update ${lumeAccent(frameName)} via "npm update @${lumePrimary(devName.toLowerCase())}/${lumeAccent(frameName.toLowerCase())}" for the latest security fixes!`)
         if ((latestVersion - frameID) >= 5) {
             log.warn(`You are 5 or more revisions behind. Update to the latest version as soon as possible.`)
         }
         log.warn(`Current version: v${frameVer} / Latest Version: ${versionName}`)
     } else if (frameID > latestVersion) {
-        log.warn(`You're running an experimental version of ${lumeAccent(frameName)}! (You are ${frameID - latestVersion} revisions ahead)`)
+        log.warn(`You're running an experimental version of ${lumeAccent(frameName)}! (You are ${frameID - latestVersion} revision${pluralValues(frameID - latestVersion)} ahead)`)
         log.warn(`Here be dragons!~`)
         if ((frameID - latestVersion) >= 5) {
             log.warn(`You are 5 or more revisions ahead. This version is in active development.`)

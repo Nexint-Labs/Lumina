@@ -15,7 +15,34 @@ const { getConfig } = config;
 const { dateOptions, verbose } = getConfig("core/core");
 const { frameName } = framework;
 const { date } = dateCore;
-const DateFormatter = new Intl.DateTimeFormat(undefined, dateOptions)
+
+/**
+ * Default local time lol
+ */
+const timestamp = function () {
+    const date = new Date();
+
+    let hours = date.getHours();
+    const minutes = String(date.getMinutes()).padStart(2, "0");
+    const seconds = String(date.getSeconds()).padStart(2, "0");
+
+    let period = "AM";
+
+    // Determine AM or PM
+    if (hours >= 12) {
+        period = "PM";
+    }
+
+    // Convert to 12-hour time
+    if (hours > 12) {
+        hours -= 12;
+    } else if (hours === 0) {
+        hours = 12;
+    }
+
+    return `${hours}:${minutes}:${seconds} ${period}`;
+}
+
 const SHUTDOWN_TIMEOUT = 5000;
 
 
@@ -26,7 +53,7 @@ const log = {
      * @param {String} text 
      */
     info: function (text) {
-        console.log(`[INFO] [${DateFormatter.format(Date.now())}] ${text}`);
+        console.log(`[INFO] [${timestamp()}] ${text}`);
     },
 
     /**
@@ -36,7 +63,7 @@ const log = {
      */
     error: function (text, error) {
         const messages = [
-            `[ERROR] [${DateFormatter.format(Date.now())}] ${text}`,
+            `[ERROR] [${timestamp()}] ${text}`,
         ]
 
         for (const message of messages) {
@@ -55,7 +82,7 @@ const log = {
     event: function (text) {
 
         const messages = [
-            `[EVENT] [${DateFormatter.format(Date.now())}] ${text}`,
+            `[EVENT] [${timestamp()}] ${text}`,
         ]
 
         for (const message of messages) {
