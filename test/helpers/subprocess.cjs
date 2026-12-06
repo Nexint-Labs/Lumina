@@ -16,11 +16,13 @@ const frameworkDir = path.resolve(__dirname, "../..");
  * @param {number} [options.expectedExit=0]
  * @param {number} [options.timeout=10000]
  * @param {boolean} [options.stubBoot=true]
+ * @param {boolean} [options.requireCompletion] Require the execution completion marker. Defaults to true for exit code zero.
  */
 function runSubprocess(t, files, code, {
     expectedExit = 0,
     timeout = 10000,
-    stubBoot = true
+    stubBoot = true,
+    requireCompletion = expectedExit === 0
 } = {}) {
     const root = fs.mkdtempSync(
         path.join(os.tmpdir(), "lumina-test-")
@@ -98,7 +100,9 @@ function runSubprocess(t, files, code, {
                 ${code}
             }
 
-            execute().catch(error => {
+            execute().then(() => {
+                console.log("[TEST] Execution completed.");
+            }).catch(error => {
                 console.error(error);
                 process.exitCode = 99;
             });
@@ -121,6 +125,13 @@ function runSubprocess(t, files, code, {
         expectedExit,
         result.stdout + "\n" + result.stderr
     );
+
+    if (requireCompletion) {
+        assert.ok(
+            result.stdout.includes("[TEST] Execution completed."),
+            "Subprocess exited before completing its assertions."
+        );
+    }
 
     return {
         ...result,
