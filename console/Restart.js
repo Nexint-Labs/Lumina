@@ -34,22 +34,56 @@ module.exports = {
                 return false; // This should not run, but like
             case "/rs":
             case "/restart":
-                const success = await gracefulShutdown("Console // Restart", false)
-                const child = spawn(restart, {
-                    detached: true,
-                    shell: true,
-                    stdio: 'ignore'
-                })
-                child.once("error", (error) => {
-                    console.error("Failed to launch restart command:", error);
-                    process.exit(1);
-                });
-                child.unref()
-                await delay(1000)
-                if (!success) {
+                const success = await gracefulShutdown(
+                    "Console // Restart",
+                    false
+                );
+
+                try {
+                    const child = spawn(restart, {
+                        detached: true,
+                        shell: true,
+                        stdio: 'ignore'
+                    });
+
+                    child.once("error", (error) => {
+                        console.error(
+                            "Failed to launch restart command:",
+                            error
+                        );
+
+                        process.exit(1);
+                    });
+
+                    child.once("exit", (code, signal) => {
+                        if (code !== 0 || signal) {
+                            console.error(
+                                "Restart command terminated unsuccessfully:",
+                                code,
+                                signal
+                            );
+
+                            process.exit(1);
+                        }
+                    });
+
+                    child.unref();
+
+                    await delay(1000);
+
+                    if (!success) {
+                        process.exit(1);
+                    }
+
+                    process.exit(0);
+                } catch (error) {
+                    console.error(
+                        "Failed to launch restart command:",
+                        error
+                    );
+
                     process.exit(1);
                 }
-                process.exit(0);
             case "/refresh":
                 await refreshCycle("Console // Refresh")
                 return true;
