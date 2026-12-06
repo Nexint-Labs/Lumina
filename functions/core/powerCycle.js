@@ -407,10 +407,15 @@ const healthCheck = async function (cause, quiet = false) {
 
 }
 
+const isShuttingDown = function () {
+    return shutDownState === true;
+};
+
 module.exports = {
     gracefulShutdown,
     reload,
     refreshCycle,
     healthCheck,
+    isShuttingDown,
     persist: true
 }

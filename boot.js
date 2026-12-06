@@ -45,7 +45,7 @@ const delay = require("#functions/core/delay");
 // Other cool stuff :)
 const { date } = require('#functions/core/date');
 const { updateCheck } = require('#functions/core/update');
-const { gracefulShutdown } = require('#functions/core/powerCycle');
+const { gracefulShutdown, isShuttingDown } = require('#functions/core/powerCycle');
 
 // Prepare the console
 const readline = require("node:readline/promises");
@@ -301,7 +301,21 @@ const commandParser = async () => {
 
     } catch (error) {
         consoleOpen = false;
-        await log.fatal(`The console input is unstable. Shutting down early.`, error, 0x0001, true)
+
+        if (
+            error.code === "ABORT_ERR" &&
+            rl.closed &&
+            isShuttingDown()
+        ) {
+            return;
+        }
+
+        await log.fatal(
+            `The console input is unstable. Shutting down early.`,
+            error,
+            0x0001,
+            true
+        );
     }
 }
 

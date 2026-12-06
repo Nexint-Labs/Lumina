@@ -372,3 +372,138 @@ test("console restart cleans up and launches replacement process", async t => {
         )
     );
 });
+
+for (const signal of ["SIGINT", "SIGTERM"]) {
+    test(
+        "console permits graceful " + signal +
+        " shutdown during pending input",
+        async t => {
+            const result = await runBootstrap(t, {
+                "apps/sample.cjs": `
+                    module.exports = {
+                        async execute() {},
+
+                        async close() {
+                            require("node:fs").appendFileSync(
+                                "cleanup.txt",
+                                "closed\\n"
+                            );
+                        }
+                    };
+                `
+            }, {
+                expectedExit: 0,
+
+                onReady: `
+                    assert.ok(!instance.readline.closed);
+
+                    assert.ok(
+                        instance.readline.listenerCount(
+                            "close"
+                        ) > 0
+                    );
+
+                    process.emit(
+                        ${JSON.stringify(signal)}
+                    );
+                `
+            });
+
+            assert.ok(
+                !result.stderr.includes(
+                    "The console input is unstable."
+                ),
+                result.stderr
+            );
+
+            assert.ok(
+                !result.stderr.includes("[FATAL]"),
+                result.stderr
+            );
+
+            assert.ok(
+                !result.stdout.includes(
+                    "Forced Shutdown triggered by:"
+                ),
+                result.stdout
+            );
+
+            assert.ok(
+                result.stdout.includes(
+                    "All components closed successfully."
+                )
+            );
+
+            assert.equal(
+                fs.readFileSync(
+                    path.join(
+                        result.root,
+                        "cleanup.txt"
+                    ),
+                    "utf8"
+                ),
+                "closed\n"
+            );
+        }
+    );
+}
+
+test(
+    "console handles Windows Ctrl-C during pending input",
+    {
+        skip: process.platform !== "win32"
+    },
+    async t => {
+        const result = await runBootstrap(t, {
+            "apps/sample.cjs": `
+                module.exports = {
+                    async execute() {},
+
+                    async close() {
+                        require("node:fs").appendFileSync(
+                            "cleanup.txt",
+                            "closed\\n"
+                        );
+                    }
+                };
+            `
+        }, {
+            expectedExit: 0,
+
+            onReady: `
+                assert.ok(!instance.readline.closed);
+
+                instance.readline.emit("SIGINT");
+            `
+        });
+
+        assert.ok(
+            result.stdout.includes(
+                "Shutdown triggered by: Ctrl-C"
+            )
+        );
+
+        assert.ok(
+            !result.stderr.includes("[FATAL]"),
+            result.stderr
+        );
+
+        assert.ok(
+            !result.stdout.includes(
+                "Forced Shutdown triggered by:"
+            ),
+            result.stdout
+        );
+
+        assert.equal(
+            fs.readFileSync(
+                path.join(
+                    result.root,
+                    "cleanup.txt"
+                ),
+                "utf8"
+            ),
+            "closed\n"
+        );
+    }
+);
