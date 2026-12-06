@@ -14,6 +14,29 @@ let otherState = null;
 let healthState = false;
 
 /**
+ * watchdog lol
+ * @param {String} operation 
+ * @param {Number} duration 
+ * @returns 
+ */
+const createWatchdog = function (operation, duration) {
+    return setTimeout(async () => {
+        try {
+            await log.fatal(
+                `${operation} exceeded its timeout. Escalating to forced shut down.`,
+                null,
+                0x0003,
+                true
+            );
+
+            process.exit(1);
+        } catch {
+            process.exit(2);
+        }
+    }, duration);
+};
+
+/**
  * Graceful Shutdown of Lumina
  * Exit: Determines if the process exits immediately or not.
  * @param {String} cause 
@@ -33,13 +56,7 @@ const gracefulShutdown = async function (cause, exit) {
     shutDownState = true;
 
     // make sure it actually shuts down
-    const watchdog = setTimeout(async () => {
-        try {
-            await log.fatal("Shutdown exceeded its timeout. Escalating to forced shut down.", null, 0x0003, true)
-        } catch {
-            process.exit(2)
-        }
-    }, 30_000);
+    const watchdog = createWatchdog("Shutdown", 30_000);
 
     try {
 
@@ -122,6 +139,8 @@ const reload = async function (cause) {
         return false;
     }
     otherState = true;
+
+    const watchdog = createWatchdog("Reload", 60_000);
     try {
         log.info(primary(dashCenter(`Reload`)))
         const startReload = performance.now()
@@ -222,6 +241,8 @@ const reload = async function (cause) {
     } catch (error) {
         await log.fatal("An unexpected error has happened while reloading.", error, 0x0005, true)
         process.exit(1);
+    } finally {
+        clearTimeout(watchdog);
     }
 }
 
@@ -236,6 +257,8 @@ const refreshCycle = async function (cause) {
         return false;
     }
     otherState = true;
+
+    const watchdog = createWatchdog("Refresh", 30_000);
     try {
         log.info(primary(dashCenter(`Refresh Apps`)))
         const startRefresh = performance.now()
@@ -281,6 +304,8 @@ const refreshCycle = async function (cause) {
     } catch (error) {
         await log.fatal("An unexpected error has happened while refreshing.", error, 0x0005, true)
         process.exit(1);
+    } finally {
+        clearTimeout(watchdog);
     }
 }
 
@@ -299,6 +324,8 @@ const healthCheck = async function (cause, quiet = false) {
 
     healthState = true;
 
+    const watchdog = createWatchdog("Health check", 15_000);
+
     try {
         const startHealth = performance.now()
 
@@ -310,12 +337,16 @@ const healthCheck = async function (cause, quiet = false) {
         // Start the health checker!
         let internalSuccess = true;
         let externalSuccess = true;
-        const healthDirs = ["apps", "preload"]
+        const healthDirs = ["apps", "plugins", "preload"];
 
         // Health of internal framework
         if (!standalone) {
-            if (!await health("preload", frameworkDir)) {
-                internalSuccess = false;
+            const internalDirs = ["plugins", "preload"];
+
+            for (const dir of internalDirs) {
+                if (!await health(dir, frameworkDir)) {
+                    internalSuccess = false;
+                }
             }
         }
 
@@ -370,6 +401,8 @@ const healthCheck = async function (cause, quiet = false) {
     } catch (error) {
         await log.fatal("An unexpected error has happened while checking health.", error, 0x0005, true)
         process.exit(1);
+    } finally {
+        clearTimeout(watchdog);
     }
 
 }

@@ -7,6 +7,28 @@ const {
     runSubprocess
 } = require("../helpers/subprocess.cjs");
 
+const shortenWatchdog = function () {
+    return `
+        const originalTimeout = global.setTimeout;
+
+        global.setTimeout = function (
+            callback,
+            duration,
+            ...args
+        ) {
+            if (duration === 5000) {
+                duration = 50;
+            }
+
+            return originalTimeout(
+                callback,
+                duration,
+                ...args
+            );
+        };
+    `;
+};
+
 test("forceShutdown terminates with exit code one", t => {
     const result = runSubprocess(t, {}, `
         const { forceShutdown } = core("fatalShutdown.mjs");
@@ -242,6 +264,9 @@ test("forceShutdown watchdog terminates hanging cleanup", t => {
             };
         `
     }, `
+
+    ${shortenWatchdog()}
+
         require(path.resolve("apps/hanging.cjs"));
 
         const { forceShutdown } = core("fatalShutdown.mjs");
@@ -271,6 +296,9 @@ test("forceShutdown watchdog survives emergency logger failure", t => {
             };
         `
     }, `
+
+    ${shortenWatchdog()}
+    
         require(path.resolve("apps/hanging.cjs"));
 
         const {
