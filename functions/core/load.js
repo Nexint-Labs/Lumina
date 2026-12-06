@@ -120,8 +120,9 @@ const queryFiles = async function (dir, root) {
  * This runs the execute function.
  * @param {String} dir 
  * @param {String} [root] - Defaults to the working directory.
+ * @param {Boolean} [detailed=false] - If true, logs each loaded file.
  */
-const load = async function (dir, root) {
+const load = async function (dir, root, detailed = false) {
     let count = 0;
 
     const loadHelper = async (plugin, file) => {
@@ -135,7 +136,14 @@ const load = async function (dir, root) {
         }
     }
 
-    await loadDirHelper(dir, loadHelper, { root });
+    const { success } = await loadDirHelper(dir, loadHelper, { root });
+
+    if (detailed) {
+        return {
+            success,
+            count
+        };
+    }
 
     return count;
 }

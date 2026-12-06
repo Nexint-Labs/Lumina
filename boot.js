@@ -59,9 +59,20 @@ const rl = readline.createInterface({
 const prompt = async () => {
     setReadline(rl);
 
+    const controller = new AbortController();
+
+    const onClose = () => {
+        controller.abort();
+    };
+
+    rl.once("close", onClose);
+
     try {
-        return await rl.question(rl.getPrompt());
+        return await rl.question(rl.getPrompt(), {
+            signal: controller.signal
+        });
     } finally {
+        rl.off("close", onClose);
         setReadline(null);
     }
 };

@@ -7,7 +7,10 @@
     "start": "node index.js",
     "test": "node --test test/**/*.test.js",
     "test:coverage": "node --test --experimental-test-coverage test/**/*.test.js",
-    "publish:dev": "npm test && npm version patch --no-git-tag-version && git add -A && git commit -m \"Development release\" && git push origin dev && npm publish --tag dev"
+    "publish:dev": "npm test && npm version patch --no-git-tag-version && git add -A && git commit -m \"Development release\" && git push origin dev && npm publish --tag dev",
+    "merge:main": "git fetch origin && git switch main && git pull --ff-only origin main && git merge origin/dev && git push origin main",
+    "merge:dev": "git fetch origin && git switch dev && git pull --ff-only origin dev && git merge origin/main && git push origin dev",
+    "merge:sync": "git switch dev && git add -A && git commit --allow-empty -m \"chore: sync branches\" && git push origin dev && npm run merge:main && npm run merge:dev"
   },
   "keywords": [],
   "author": "Nexint",

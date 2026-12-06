@@ -118,7 +118,7 @@ const gracefulShutdown = async function (cause, exit) {
 const reload = async function (cause) {
 
     // State machine
-    if (otherState || shutDownState) {
+    if (otherState || shutDownState || healthState) {
         return false;
     }
     otherState = true;
@@ -176,14 +176,36 @@ const reload = async function (cause) {
         log.success(`Cleared ${cleared} files!`)
 
         // Load Framework
-        await load("plugins", frameworkDir);
+        const frameworkResult = await load("plugins", frameworkDir, true);
+
+        if (!frameworkResult.success) {
+            success = false;
+        }
 
         // Load Apps
         if (!standalone) {
-            await load("plugins", root);
+            const pluginResult = await load(
+                "plugins",
+                root,
+                true
+            );
+
+            if (!pluginResult.success) {
+                success = false;
+            }
         }
 
-        await load("apps", root);
+        const appResult = await load("apps", root, true);
+
+        if (!appResult.success) {
+            success = false;
+        }
+
+        if (!success) {
+            log.error("One or more components failed to reload.");
+            otherState = false;
+            return false;
+        }
 
         const elapsed = performance.now() - startReload;
 
@@ -210,7 +232,7 @@ const reload = async function (cause) {
 const refreshCycle = async function (cause) {
 
     // State machine
-    if (otherState || shutDownState) {
+    if (otherState || shutDownState || healthState) {
         return false;
     }
     otherState = true;

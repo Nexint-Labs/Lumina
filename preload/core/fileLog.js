@@ -19,6 +19,17 @@ let outputFileStream = {
         return null;
     }
 }
+
+let lifecycleQueue = Promise.resolve();
+
+const queueLifecycle = function (operation) {
+    const pending = lifecycleQueue.then(operation);
+
+    lifecycleQueue = pending.catch(() => { });
+
+    return pending;
+}
+
 /**
  * Load the initial logger.
  */
@@ -78,7 +89,8 @@ module.exports = {
     writeLogFile,
     async execute() {
         if (!fileLogging) return;
-        await loadLogFile()
+
+        await queueLifecycle(loadLogFile);
     },
 
     async health() {
@@ -95,41 +107,49 @@ module.exports = {
      * @returns 
      */
     async close() {
-        if (!(outputFileStream instanceof fs.WriteStream)) {
-            return;
-        }
+        await queueLifecycle(async () => {
+            if (!(outputFileStream instanceof fs.WriteStream)) {
+                return;
+            }
 
-        const stream = outputFileStream;
+            const stream = outputFileStream;
 
-        if (stream.writableFinished || stream.writableEnded || stream.destroyed) {
+            if (
+                stream.writableFinished ||
+                stream.writableEnded ||
+                stream.destroyed
+            ) {
+                outputFileStream = {
+                    write() {
+                        return null;
+                    }
+                };
+
+                return;
+            }
+
+            await new Promise((resolve, reject) => {
+                const onError = (err) => {
+                    stream.off("finish", onFinish);
+                    reject(err);
+                };
+
+                const onFinish = () => {
+                    stream.off("error", onError);
+                    resolve();
+                };
+
+                stream.once("error", onError);
+                stream.once("finish", onFinish);
+
+                stream.end();
+            });
+
             outputFileStream = {
                 write() {
                     return null;
                 }
             };
-            return;
-        }
-
-        await new Promise((resolve, reject) => {
-            const onError = (err) => {
-                stream.off("finish", onFinish);
-                reject(err);
-            };
-
-            const onFinish = () => {
-                stream.off("error", onError);
-                resolve();
-            };
-
-            stream.once("error", onError);
-            stream.once("finish", onFinish);
-            stream.end();
         });
-
-        outputFileStream = {
-            write() {
-                return null;
-            }
-        };
     }
 }
