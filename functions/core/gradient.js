@@ -15,6 +15,14 @@ const { theme } = getConfig("cosmetic/config")
  * @returns {string}
  */
 const gradient = function (text, from, to) {
+    if (
+        process.env.NO_COLOR ||
+        process.env.FORCE_COLOR === "0" ||
+        (!process.stdout.isTTY && !process.env.FORCE_COLOR)
+    ) {
+        return text;
+    }
+
     const start = Buffer.from(from.slice(1), "hex");
     const end = Buffer.from(to.slice(1), "hex");
 
@@ -23,18 +31,20 @@ const gradient = function (text, from, to) {
 
     for (let i = 0; i < chars.length; i++) {
         const progress = i / Math.max(chars.length - 1, 1);
-        let color = "#";
+        const color = [];
 
-        // Calculate the RGB values
         for (let j = 0; j < 3; j++) {
-            const value = Math.round(start[j] + (end[j] - start[j]) * progress);
-            color += value.toString(16).padStart(2, "0");
+            const value = Math.round(
+                start[j] + (end[j] - start[j]) * progress
+            );
+
+            color.push(value);
         }
 
-        result += styleText(color, chars[i]);
+        result += `\x1b[38;2;${color.join(";")}m${chars[i]}`;
     }
 
-    return result;
+    return result + "\x1b[39m";
 }
 
 /**
