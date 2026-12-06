@@ -13,6 +13,8 @@ jobs:
 
     runs-on: ${{ matrix.os }}
 
+    continue-on-error: ${{ matrix.node == '27.0.0-alpha' }}
+
     strategy:
       fail-fast: false
       matrix:
@@ -25,6 +27,8 @@ jobs:
           - "22.12.0"
           - "22.x"
           - "24.x"
+          - "26.x"
+          - "27.0.0-alpha"
 
     steps:
       - name: Checkout repository
