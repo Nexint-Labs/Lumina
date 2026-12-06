@@ -13,8 +13,6 @@ jobs:
 
     runs-on: ${{ matrix.os }}
 
-    continue-on-error: ${{ matrix.node == '27.0.0-alpha' }}
-
     strategy:
       fail-fast: false
       matrix:
