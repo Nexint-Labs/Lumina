@@ -14,8 +14,10 @@ const { clearDirectory } = require("#functions/core/clearCache");
  * @returns {string}
  */
 function createFixture(t) {
-    const root = fs.mkdtempSync(
-        path.join(os.tmpdir(), "lumina-cache-")
+    const root = fs.realpathSync(
+        fs.mkdtempSync(
+            path.join(os.tmpdir(), "lumina-cache-")
+        )
     );
 
     fs.mkdirSync(path.join(root, "functions"));
