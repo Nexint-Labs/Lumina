@@ -64,6 +64,8 @@ This README was primarily generated with AI and updated with AI assistance.
 
 Node.js 24 or later is recommended. Some features may require newer versions of Node.js. Earlier versions have not been tested.
 
+Note: Irrespective of LICENSE.md, you are allowed to use Lumina as an NPM dependency, subject to the rules of NPM. Modification is not allowed.
+
 ## History
 
 Lumina started off as [OpenBot](https\://github.com/Nexint-Labs/Open-Bot), a Discord bot framework that has since been archived.
