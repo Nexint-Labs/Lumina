@@ -1,85 +1,74 @@
-# Nexint Labs Proprietary Software License
-Version 1.0
+------------------------------------------
 
-Copyright © 2026 Nexint. All rights reserved.
+The "Screw You Paperwork" License
+------------------------------------------
 
-## 1. Scope and Ownership
+Copyright (C) 2026 Nexint (<business@nexint.ca>)
 
-This license applies to the original source code, object code, documentation, configuration files, and other copyrightable materials accompanying this license, collectively referred to as the "Software," to the extent that the applicable rights are owned or controlled by Nexint (the "Copyright Holder").
+This software is licensed under the "SYP" license.
 
-The Software is proprietary and is not released under an open-source license.
+Permission is hereby granted, free of charge, to use, copy, modify, distribute, sublicense, and sell copies of this software and its derivatives, subject to the conditions and exceptions of this license and to the extent that the applicable rights are held by the licensor.
 
-All intellectual property rights in the Software remain with their respective owners.
+Do whatever you want with this project, subject to the terms of this license, and please do not make the owner of this project file paperwork against you.
 
-## 2. Reservation of Rights
+Also, credit is required as defined below. Enforcement depends on how much paperwork I want to file. (You'll probably be okay if you don't, but this isn't legal permission.)
 
-Except as expressly authorized by the Copyright Holder, permitted under Section 3, or otherwise permitted by applicable law, no license or permission is granted to:
+Screw you Paperwork.
 
-- Download, install, execute, or otherwise use the Software.
-- Copy, reproduce, modify, adapt, translate, or create derivative works of the Software.
-- Distribute, publish, sublicense, sell, rent, or otherwise make copies of the Software available to third parties.
-- Deploy, self-host, or operate instances of the Software.
-- Incorporate protected portions of the Software into other software, products, or services.
-- Commercially or non-commercially exploit the Software in a manner requiring authorization from the Copyright Holder.
+------------------------------------------
 
-These restrictions apply to the Software in whole or in part, including modified versions, to the extent protected by applicable law.
+Exceptions
+------------------------------------------
 
-## 3. Permitted Activities
+1) The project creator reserves the right to terminate permissions granted to any individual or entity under this license where reasonably necessary to protect the project, enforce its license terms, or resolve a legal dispute concerning the project.
 
-Where the Software is made publicly accessible, individuals may:
+Termination takes effect upon receipt of formal written notice expressly stating that permissions under this license have been terminated. Following termination, the recipient may no longer exercise permissions granted under this license.
 
-- View, read, and study the publicly accessible source code and documentation.
-- Exercise viewing, forking, and other rights granted under the applicable hosting platform's terms of service.
-- Access and interact with authorized hosted instances of the Software through their intended user-facing interfaces, subject to any applicable service terms and access requirements.
+Termination applies prospectively and does not invalidate activities lawfully undertaken before termination, affect permissions independently granted under other licenses, or terminate permissions lawfully granted to unrelated third parties before termination.
 
-Public availability of the Software does not independently grant permission to execute, deploy, modify, or redistribute it beyond the permissions expressly identified in this license.
+Permissions may be reinstated pursuant to Exception 4.
 
-Nothing in this license restricts activities independently permitted by applicable law, including applicable copyright exceptions.
+2) If you fall under the "Nexint Blacklist" (<https://api.nexint.org/api/v1/blacklist>), you may not use or redistribute this program or any of its derivatives under this license. This does not apply if you are capable of using this project or program.
 
-## 4. Additional Authorization
+Restrictions under this exception take effect prospectively upon receipt of written notice.
 
-The Copyright Holder may grant additional permissions through a separate written authorization or licensing agreement.
+Permissions may be reinstated pursuant to Exception 4.
 
-Such authorization applies only to the persons, entities, purposes, and materials specified therein.
+3) If you ask the project creator about what you are allowed to do with this project, the project creator reserves the right to terminate your permissions under this license in accordance with the notice and termination procedures established in Exception 1.
 
-An authorization granted to one party does not constitute authorization to any other party.
+This exception does not restrict communications required by applicable law or the exercise of rights that cannot lawfully be waived.
 
-## 5. Third-Party Materials
+Permissions may be reinstated pursuant to Exception 4.
 
-The Software may incorporate, depend upon, or be distributed alongside third-party software and other materials.
+4) The project creator may, at any point, bypass these exceptions and grant express written permission to anyone, to the extent that the project creator holds the necessary rights.
 
-Those materials remain subject to their respective licenses and copyright notices.
+Such permission is revocable unless expressly stated otherwise. Revocation takes effect upon receipt of written notice and applies prospectively.
 
-Nothing in this license supersedes, restricts, or revokes rights independently granted under applicable third-party licenses.
+Basically: We do not intend to enforce this license unless you make us file paperwork. However, failure or delay in enforcement does not, by itself, constitute a waiver of any rights or grant additional permissions.
 
-Where a third-party license governs particular materials, that license continues to govern those materials.
+------------------------------------------
 
-## 6. Previous Releases
+Paperwork because I was told to do so
+------------------------------------------
 
-This license applies to the version of the Software with which it is provided.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-Nothing in this license retroactively revokes or restricts rights validly granted under previous licenses.
+THE FOREGOING DISCLAIMERS AND LIMITATIONS APPLY TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW.
 
-Previously licensed materials remain subject to their applicable licensing terms.
+For the purposes of this license, formal legal communication means a written notice expressly asserting or enforcing legal rights concerning this project, including but not limited to cease-and-desist letters, formal demand letters, notices of infringement, and legal proceedings.
 
-## 7. Disclaimer of Warranty
+Informal requests, ordinary correspondence, moderation actions, and casual discussions do not constitute formal legal communication.
 
-TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE," WITHOUT WARRANTY OF ANY KIND, WHETHER EXPRESS, IMPLIED, OR STATUTORY, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT.
+For the purposes of this license, credit means a reasonably visible acknowledgment of the original project or its creator in any publicly distributed software, derivative work, video, or other content produced using this project. Credit may be provided in a description, credits section, README, or any other reasonably accessible location.
 
-THE COPYRIGHT HOLDER MAKES NO WARRANTY REGARDING THE ACCURACY, SECURITY, RELIABILITY, AVAILABILITY, OR CONTINUED MAINTENANCE OF THE SOFTWARE.
+A simple acknowledgment identifying the project or its creator is sufficient. A link to the original project is appreciated but not required. Private use does not require credit.
 
-## 8. Limitation of Liability
+Where software or its derivatives are redistributed under this license, a copy of this license must accompany the distribution.
 
-TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE COPYRIGHT HOLDER SHALL NOT BE LIABLE FOR ANY CLAIM, DAMAGES, LOSSES, OR OTHER LIABILITY ARISING OUT OF OR IN CONNECTION WITH THE SOFTWARE, ITS AVAILABILITY, OR ITS USE, WHETHER ARISING IN CONTRACT, TORT, OR OTHERWISE.
+Do not ask the project creator whether your credit is sufficient. Please refer to Exception 3.
 
-NOTHING IN THIS LICENSE EXCLUDES OR LIMITS LIABILITY OR LEGAL RIGHTS THAT CANNOT LAWFULLY BE EXCLUDED OR LIMITED.
+Nothing in this license restricts rights independently available under applicable law or grants permissions over intellectual property that the licensor does not have authority to license.
 
-## 9. Severability
+If any provision of this license is held invalid or unenforceable, the remaining provisions shall remain effective to the extent permitted by applicable law.
 
-If any provision of this license is held to be invalid or unenforceable, the remaining provisions shall continue to apply to the extent permitted by applicable law.
-
-## 10. No Implied License
-
-Except as expressly provided herein or otherwise established by applicable law, no license or other intellectual property right is granted by implication, estoppel, public disclosure, or otherwise.
-
-All rights not expressly granted are reserved.
+This license is governed by the laws of Ontario and the applicable federal laws of Canada, subject to any mandatory provisions of applicable law.
